@@ -10,10 +10,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unzip project
+      - name: Prepare project
         run: |
           mkdir proj
-          unzip -q TelegramTV.zip -d proj
+          ZIP=$(ls TelegramTV*.zip 2>/dev/null | head -n 1 || true)
+          if [ -n "$ZIP" ]; then
+            echo "Using $ZIP"
+            unzip -q "$ZIP" -d proj
+          else
+            echo "No zip found, using repository files"
+            shopt -s dotglob
+            for f in *; do
+              [ "$f" = "proj" ] || [ "$f" = ".git" ] || cp -r "$f" proj/
+            done
+          fi
           ls -la proj
 
       - uses: actions/setup-java@v4
